@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Student Performance Prediction</h1>
+        <form id="prediction-form">
+            <label for="attendance">Attendance (%)</label>
+            <input type="number" id="attendance" required>
+
+            <label for="assignment1">Assignment 1 Marks</label>
+            <input type="number" id="assignment1" required>
+
+            <label for="assignment2">Assignment 2 Marks</label>
+            <input type="number" id="assignment2" required>
+
+            <label for="internal_marks">Internal Marks</label>
+            <input type="number" id="internal_marks" required>
+
+            <button type="submit">Predict</button>
+        </form>
+
+        <div id="results">
+            <h2>Predictions:</h2>
+            <p id="final-marks">Final Marks: N/A</p>
+            <p id="pass-fail">Pass/Fail: N/A</p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('prediction-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            let data = {
+                attendance: document.getElementById('attendance').value,
+                assignment1: document.getElementById('assignment1').value,
+                assignment2: document.getElementById('assignment2').value,
+                internal_marks: document.getElementById('internal_marks').value
+            };
+
+            // Predict final marks (regression)
+            fetch('/predict_marks', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                document.getElementById('final-marks').textContent = 'Final Marks: ' + result.predicted_final_marks.toFixed(2);
+            });
+
+            // Predict pass/fail (classification)
+            fetch('/predict_pass', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                document.getElementById('pass-fail').textContent = 'Pass/Fail: ' + result.predicted_pass;
+            });
+        });
+    </script>
+</body>
+</html>
